@@ -1,0 +1,37 @@
+# Запуск всего проекта одной командой:  docker compose up --build
+services:
+  db:
+    image: postgres:16
+    container_name: ads_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ads}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ads_password}
+      POSTGRES_DB: ${POSTGRES_DB:-ads}
+    ports:
+      - "5433:5432"          # для подключения из DBeaver: localhost:5433
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # данные не пропадают при перезапуске
+    healthcheck:             # web стартует только когда БД реально готова
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ads} -d ${POSTGRES_DB:-ads}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    container_name: ads_web
+    environment:
+      # хост «db» — это имя сервиса выше, контейнеры находят друг друга по имени
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ads}:${POSTGRES_PASSWORD:-ads_password}@db:5432/${POSTGRES_DB:-ads}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me-please-use-32-chars-min}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}   # с каких адресов браузеру можно обращаться к API
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

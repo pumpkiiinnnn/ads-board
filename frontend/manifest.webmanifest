@@ -1,0 +1,14 @@
+{
+  "name": "Доска объявлений",
+  "short_name": "Объявления",
+  "description": "Публикуйте и ищите объявления",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f6",
+  "theme_color": "#0f4c4c",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
